@@ -13,7 +13,7 @@ The root `netlify.toml` configures:
 
 ## 1. Create the required service accounts
 
-Use MongoDB Atlas for the database, Cloudinary for uploaded file storage, and Resend for password-reset emails. Connect the GitHub repository to Netlify and deploy the `deployment-setup` branch.
+Use MongoDB Atlas for the database, Cloudinary for uploaded file storage, and Resend for password-reset emails. Connect the GitHub repository to Netlify and deploy the `deployment-setup` branch. Set the site's base directory to the repository root (leave it blank/default); do not set it to `client`, because the root `netlify.toml` also configures the API function.
 
 ## 2. Configure Netlify environment variables
 
@@ -36,7 +36,7 @@ In Netlify, open **Site configuration > Environment variables** and add these va
 | `RESEND_API_KEY` | Resend API key |
 | `EMAIL_FROM` | Verified sender email address |
 
-The site URL is only known after Netlify creates the site. Set `FRONTEND_URL` and `CORS_ORIGINS` to that exact origin, with no trailing slash. Do not place secrets in GitHub or in client-side `VITE_*` variables.
+The function defaults temporary staging to `/tmp/cloudvault` and the backend upload limit to 4 MB; these can be explicitly overridden with `FILE_STORAGE_DIR` and `MAX_FILE_SIZE_MB` in Netlify if needed. The site URL is only known after Netlify creates the site. Set `FRONTEND_URL` and `CORS_ORIGINS` to that exact origin, with no trailing slash. The frontend calls `/api` on the same Netlify domain, so no separate API URL is required. Do not place secrets in GitHub or in client-side `VITE_*` variables.
 
 ## 3. MongoDB Atlas
 
