@@ -1,3 +1,9 @@
+// Netlify Functions have a small writable temporary directory and a
+// ~4.5 MB effective binary request limit. Keep staging data temporary and
+// align the backend upload limit with the frontend build configuration.
+process.env.FILE_STORAGE_DIR = process.env.FILE_STORAGE_DIR || "/tmp/cloudvault";
+process.env.MAX_FILE_SIZE_MB = process.env.MAX_FILE_SIZE_MB || "4";
+
 const serverless = require("serverless-http");
 const { app } = require("../../server.js");
 const connectDB = require("../../config/db");
