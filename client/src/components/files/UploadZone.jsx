@@ -10,7 +10,7 @@ const ALLOWED_MIME = new Set([
   "image/jpeg",
   "image/png",
 ]);
-const MAX_FILE_SIZE = 50 * 1024 * 1024;
+const configuredMaxFileSize = Number(import.meta.env.VITE_MAX_UPLOAD_SIZE_MB);\nconst MAX_FILE_SIZE_MB = Number.isFinite(configuredMaxFileSize) && configuredMaxFileSize > 0 ? configuredMaxFileSize : 50;\nconst MAX_FILE_SIZE = MAX_FILE_SIZE_MB * 1024 * 1024;
 
 function UploadZone({ onUploaded, folderId }) {
   const inputRef = useRef(null);
@@ -28,7 +28,7 @@ function UploadZone({ onUploaded, folderId }) {
     }
 
     if (file.size > MAX_FILE_SIZE) {
-      toast.error("File is too large. Maximum size is 50 MB.");
+      toast.error(`File is too large. Maximum size is ${MAX_FILE_SIZE_MB} MB.`);
       return;
     }
 
@@ -90,7 +90,7 @@ function UploadZone({ onUploaded, folderId }) {
           <CloudUpload size={22} className="text-[#8c3d3d]" />
           <p className="text-sm font-medium text-stone-700">Choose a file to upload</p>
           <p className="text-xs text-stone-500">
-            PDF, DOC, DOCX, JPG, JPEG, PNG &middot; up to 50 MB
+            PDF, DOC, DOCX, JPG, JPEG, PNG &middot; up to {MAX_FILE_SIZE_MB} MB
           </p>
         </div>
       )}
