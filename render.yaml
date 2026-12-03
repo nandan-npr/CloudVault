@@ -3,12 +3,13 @@ services:
     name: cloudvault-api
     runtime: node
     rootDir: server
+    plan: free
     buildCommand: npm ci
     startCommand: npm start
     healthCheckPath: /
     envVars:
       - key: NODE_VERSION
-        value: "24.22.1"
+        value: "22.23.4"
       - key: NODE_ENV
         value: production
       - key: MONGO_URI
