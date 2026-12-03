@@ -28,8 +28,6 @@ In Netlify, open **Site configuration > Environment variables** and add these va
 | `CORS_ORIGINS` | Same exact Netlify site origin |
 | `COOKIE_SECURE` | `true` |
 | `COOKIE_SAME_SITE` | `lax` |
-| `FILE_STORAGE_DIR` | `/tmp/cloudvault` |
-| `MAX_FILE_SIZE_MB` | `4` |
 | `CLOUDINARY_CLOUD_NAME` | Cloudinary cloud name |
 | `CLOUDINARY_API_KEY` | Cloudinary API key |
 | `CLOUDINARY_API_SECRET` | Cloudinary API secret |
