@@ -1,5 +1,5 @@
 const serverless = require("serverless-http");
-const { app } = require("../../server");
+const { app } = require("../../server.js");
 const connectDB = require("../../config/db");
 
 let connectionPromise;
