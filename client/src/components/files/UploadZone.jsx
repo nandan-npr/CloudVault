@@ -10,7 +10,9 @@ const ALLOWED_MIME = new Set([
   "image/jpeg",
   "image/png",
 ]);
-const configuredMaxFileSize = Number(import.meta.env.VITE_MAX_UPLOAD_SIZE_MB);\nconst MAX_FILE_SIZE_MB = Number.isFinite(configuredMaxFileSize) && configuredMaxFileSize > 0 ? configuredMaxFileSize : 50;\nconst MAX_FILE_SIZE = MAX_FILE_SIZE_MB * 1024 * 1024;
+const configuredMaxFileSize = Number(import.meta.env.VITE_MAX_UPLOAD_SIZE_MB);
+const MAX_FILE_SIZE_MB = Number.isFinite(configuredMaxFileSize) && configuredMaxFileSize > 0 ? configuredMaxFileSize : 50;
+const MAX_FILE_SIZE = MAX_FILE_SIZE_MB * 1024 * 1024;
 
 function UploadZone({ onUploaded, folderId }) {
   const inputRef = useRef(null);
