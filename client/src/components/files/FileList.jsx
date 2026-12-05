@@ -10,12 +10,13 @@ import {
   FileText,
   Loader2,
   MoveRight,
+  Pencil,
   Search,
   Sparkles,
   Trash2,
   X,
 } from "lucide-react";
-import { deleteFile, downloadFile, listFiles } from "../../services/api";
+import { deleteFile, downloadFile, listFiles, renameFile } from "../../services/api";
 import AiChatModal from "./AiChatModal";
 import FilePreviewModal from "./FilePreviewModal";
 import UploadZone from "./UploadZone";
@@ -93,6 +94,7 @@ function FileList({ folderId, onChanged, showUpload = false }) {
   const [page, setPage] = useState(1);
   const [loading, setLoading] = useState(true);
   const [deletingId, setDeletingId] = useState(null);
+  const [renamingId, setRenamingId] = useState(null);
   const [previewFileItem, setPreviewFileItem] = useState(null);
   const [filters, setFilters] = useState(initialFilters);
   const [debouncedSearch, setDebouncedSearch] = useState("");
@@ -190,6 +192,28 @@ function FileList({ folderId, onChanged, showUpload = false }) {
       URL.revokeObjectURL(url);
     } catch (error) {
       toast.error(error.response?.data?.message || "Download failed.");
+    }
+  };
+
+  const handleRename = async (file) => {
+    const nextName = window.prompt("Enter the new file name (keep the same extension):", file.originalName);
+    if (nextName === null) return;
+
+    const originalName = nextName.trim();
+    if (!originalName || originalName === file.originalName) return;
+
+    setRenamingId(file.id);
+    try {
+      const response = await renameFile(file.id, { originalName });
+      setFiles((current) =>
+        current.map((item) => (item.id === file.id ? response.data.file : item))
+      );
+      toast.success("File renamed successfully.");
+      onChanged?.();
+    } catch (error) {
+      toast.error(error.response?.data?.message || "Could not rename the file.");
+    } finally {
+      setRenamingId(null);
     }
   };
 
@@ -442,6 +466,19 @@ function FileList({ folderId, onChanged, showUpload = false }) {
                       <Sparkles size={16} />
                     </button>
                   )}
+                  <button
+                    onClick={() => handleRename(file)}
+                    disabled={renamingId === file.id}
+                    className="rounded-xl p-2 text-[var(--cv-text-muted)] transition hover:bg-[var(--muted)] hover:text-[var(--cv-text)] disabled:opacity-50"
+                    aria-label={`Rename ${file.originalName}`}
+                    title="Rename"
+                  >
+                    {renamingId === file.id ? (
+                      <Loader2 size={16} className="animate-spin" />
+                    ) : (
+                      <Pencil size={16} />
+                    )}
+                  </button>
                   <button
                     onClick={() => setMovingIds([file.id])}
                     className="rounded-xl p-2 text-[var(--cv-text-muted)] transition hover:bg-[var(--muted)] hover:text-[var(--cv-text)]"
