@@ -7,7 +7,7 @@ const renameFileSchema = z.object({
     .min(1, "File name cannot be empty.")
     .max(255, "File name must be 255 characters or fewer.")
     .refine((name) => name !== "." && name !== "..", "Invalid file name.")
-    .refine((name) => !/[\\\\/:*?"<>|\\x00-\\x1F\\x7F]/.test(name), "File name contains invalid characters."),
+    .refine((name) => !/[\\\\/:*?"<>|\u0000-\u001F\u007F]/.test(name), "File name contains invalid characters."),
 }).strict();
 
 const listFilesSchema = z
