@@ -8,7 +8,7 @@ const logger = require("../config/logger");
 const fileStorageService = require("../services/fileStorageService");
 const { permanentlyRemoveFile } = require("../services/fileRemovalService");
 const { sanitizeOriginalName } = require("../middleware/uploadMiddleware");
-const { listFilesSchema } = require("../validators/fileValidation");
+const { listFilesSchema, renameFileSchema } = require("../validators/fileValidation");
 
 const normalizeFileQuery = (userId) => ({
   $or: [{ userId }, { owner: userId }],
@@ -138,7 +138,7 @@ const uploadFile = async (req, res, next) => {
     if (!updated) {
       for (const record of uploadedFiles) {
         await File.deleteOne({ _id: record.id });
-        await fileStorageService.remove(record.cloudinaryPublicId, record.mimeType?.startsWith("image/") ? "image" : "auto");
+        await fileStorageService.removeCloudinary(record.cloudinaryPublicId, getCloudinaryResourceType(record.mimeType));
       }
       return next(new AppError("Storage quota exceeded.", 413));
     }
@@ -238,7 +238,7 @@ const listFiles = async (req, res, next) => {
 
 const getFile = async (req, res, next) => {
   try {
-    const record = await File.findOne({ _id: req.params.id, ...normalizeFileQuery(req.user._id) });
+    const record = await File.findOne({ _id: req.params.id, ...normalizeFileQuery(req.user._id), isDeleted: false });
 
     if (!record) return next(new AppError("File not found.", 404));
 
@@ -248,9 +248,55 @@ const getFile = async (req, res, next) => {
   }
 };
 
+const renameFile = async (req, res, next) => {
+  try {
+    const parsed = renameFileSchema.safeParse(req.body);
+    if (!parsed.success) {
+      return next(
+        new AppError(
+          "Invalid file name.",
+          400,
+          parsed.error.issues.map((issue) => ({
+            field: issue.path.join("."),
+            message: issue.message,
+          }))
+        )
+      );
+    }
+
+    const record = await File.findOne({
+      _id: req.params.id,
+      ...normalizeFileQuery(req.user._id),
+      isDeleted: false,
+    });
+    if (!record) return next(new AppError("File not found.", 404));
+
+    const currentExtension = path.extname(record.originalName || "").toLowerCase();
+    const newExtension = path.extname(parsed.data.originalName).toLowerCase();
+    if (currentExtension !== newExtension) {
+      return next(new AppError("File extension cannot be changed when renaming.", 400));
+    }
+
+    record.originalName = parsed.data.originalName;
+    await record.save();
+
+    logger.info(
+      { event: "file_renamed", userId: req.user._id, fileId: record._id },
+      "File renamed"
+    );
+    return res.status(200).json({
+      success: true,
+      message: "File renamed successfully.",
+      file: serializeFile(record),
+    });
+  } catch (error) {
+    next(error);
+  }
+};
+
 const previewFile = async (req, res, next) => {
   try {
-    const record = await File.findOne({ _id: req.params.id, ...normalizeFileQuery(req.user._id) });
+    const record = await File.findOne({ _id: req.params.id, ...normalizeFileQuery(req.user._id), isDeleted: false });
 
     if (!record) return next(new AppError("File not found.", 404));
 
@@ -277,7 +323,7 @@ const previewFile = async (req, res, next) => {
 
 const downloadFile = async (req, res, next) => {
   try {
-    const record = await File.findOne({ _id: req.params.id, ...normalizeFileQuery(req.user._id) });
+    const record = await File.findOne({ _id: req.params.id, ...normalizeFileQuery(req.user._id), isDeleted: false });
 
     if (!record) return next(new AppError("File not found.", 404));
 
@@ -502,6 +548,7 @@ module.exports = {
   uploadFile,
   listFiles,
   getFile,
+  renameFile,
   getFileStats,
   previewFile,
   downloadFile,

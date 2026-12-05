@@ -6,6 +6,7 @@ const {
   uploadFile,
   listFiles,
   getFile,
+  renameFile,
   getFileStats,
   previewFile,
   downloadFile,
@@ -26,6 +27,7 @@ router.post("/move", moveFiles);
 router.get("/stats", getFileStats);
 router.get("/", listFiles);
 router.post("/:id/restore", restoreFile);
+router.patch("/:id/rename", renameFile);
 router.get("/:id", getFile);
 router.get("/:id/preview", previewFile);
 router.get("/:id/download", downloadFile);

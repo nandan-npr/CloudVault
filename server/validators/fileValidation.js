@@ -1,5 +1,15 @@
 const { z } = require("zod");
 
+const renameFileSchema = z.object({
+  originalName: z
+    .string()
+    .trim()
+    .min(1, "File name cannot be empty.")
+    .max(255, "File name must be 255 characters or fewer.")
+    .refine((name) => name !== "." && name !== "..", "Invalid file name.")
+    .refine((name) => !/[\\\\/:*?"<>|\u0000-\u001F\u007F]/.test(name), "File name contains invalid characters."),
+}).strict();
+
 const listFilesSchema = z
   .object({
     page: z.coerce.number().int().min(1).default(1),
@@ -30,4 +40,4 @@ const listFilesSchema = z
   })
   .strict();
 
-module.exports = { listFilesSchema };
+module.exports = { listFilesSchema, renameFileSchema };
