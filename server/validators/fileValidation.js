@@ -1,6 +1,16 @@
 const { z } = require("zod");
 
-const renameFileSchema = z.object({\n  originalName: z\n    .string()\n    .trim()\n    .min(1, "File name cannot be empty.")\n    .max(255, "File name must be 255 characters or fewer.")\n    .refine((name) => name !== "." && name !== "..", "Invalid file name.")\n    .refine((name) => !/[\\\\/:*?"<>|\\x00-\\x1F\\x7F]/.test(name), "File name contains invalid characters."),\n}).strict();\n\nconst listFilesSchema = z
+const renameFileSchema = z.object({
+  originalName: z
+    .string()
+    .trim()
+    .min(1, "File name cannot be empty.")
+    .max(255, "File name must be 255 characters or fewer.")
+    .refine((name) => name !== "." && name !== "..", "Invalid file name.")
+    .refine((name) => !/[\\\\/:*?"<>|\\x00-\\x1F\\x7F]/.test(name), "File name contains invalid characters."),
+}).strict();
+
+const listFilesSchema = z
   .object({
     page: z.coerce.number().int().min(1).default(1),
     limit: z.coerce.number().int().min(1).max(100).default(20),
