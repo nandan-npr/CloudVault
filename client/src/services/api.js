@@ -85,6 +85,7 @@ export const uploadFile = (formData, onUploadProgress) =>
 export const listFiles = (params) => api.get("/files", { params });
 export const getFileStats = () => api.get("/files/stats");
 export const getFileMetadata = (id) => api.get(`/files/${id}`);
+export const renameFile = (id, data) => api.patch(`/files/${id}/rename`, data);
 export const deleteFile = (id) => api.delete(`/files/${id}`);
 export const restoreFile = (id) => api.post(`/files/${id}/restore`);
 export const permanentlyDeleteFile = (id) => api.delete(`/files/${id}/permanent`);
