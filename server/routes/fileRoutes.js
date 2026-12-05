@@ -25,7 +25,7 @@ router.post("/single", uploadLimiter, upload.single("file"), uploadFile);
 router.post("/move", moveFiles);
 router.get("/stats", getFileStats);
 router.get("/", listFiles);
-router.post("/:id/restore", restoreFile);
+router.post("/:id/restore", restoreFile);\nrouter.patch("/:id/rename", renameFile);
 router.get("/:id", getFile);
 router.get("/:id/preview", previewFile);
 router.get("/:id/download", downloadFile);
