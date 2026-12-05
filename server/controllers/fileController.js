@@ -138,7 +138,7 @@ const uploadFile = async (req, res, next) => {
     if (!updated) {
       for (const record of uploadedFiles) {
         await File.deleteOne({ _id: record.id });
-        await fileStorageService.remove(record.cloudinaryPublicId, record.mimeType?.startsWith("image/") ? "image" : "auto");
+        await fileStorageService.removeCloudinary(record.cloudinaryPublicId, getCloudinaryResourceType(record.mimeType));
       }
       return next(new AppError("Storage quota exceeded.", 413));
     }
@@ -238,7 +238,7 @@ const listFiles = async (req, res, next) => {
 
 const getFile = async (req, res, next) => {
   try {
-    const record = await File.findOne({ _id: req.params.id, ...normalizeFileQuery(req.user._id) });
+    const record = await File.findOne({ _id: req.params.id, ...normalizeFileQuery(req.user._id), isDeleted: false });
 
     if (!record) return next(new AppError("File not found.", 404));
 
@@ -250,7 +250,7 @@ const getFile = async (req, res, next) => {
 
 const previewFile = async (req, res, next) => {
   try {
-    const record = await File.findOne({ _id: req.params.id, ...normalizeFileQuery(req.user._id) });
+    const record = await File.findOne({ _id: req.params.id, ...normalizeFileQuery(req.user._id), isDeleted: false });
 
     if (!record) return next(new AppError("File not found.", 404));
 
@@ -277,7 +277,7 @@ const previewFile = async (req, res, next) => {
 
 const downloadFile = async (req, res, next) => {
   try {
-    const record = await File.findOne({ _id: req.params.id, ...normalizeFileQuery(req.user._id) });
+    const record = await File.findOne({ _id: req.params.id, ...normalizeFileQuery(req.user._id), isDeleted: false });
 
     if (!record) return next(new AppError("File not found.", 404));
 
