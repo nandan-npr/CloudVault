@@ -548,6 +548,7 @@ module.exports = {
   uploadFile,
   listFiles,
   getFile,
+  renameFile,
   getFileStats,
   previewFile,
   downloadFile,
